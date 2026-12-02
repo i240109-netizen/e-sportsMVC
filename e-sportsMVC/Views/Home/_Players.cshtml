@@ -1,32 +1,23 @@
-﻿@model e_sportsMVC.Models.PlayerModel
+@model e_sportsMVC.Models.PlayerModel
 
-<form asp-controller="Home" asp-action="CreateChampionShip" method="post">
+<form asp-controller="Home" asp-action="CreatePlayer" method="post">
     <div>
-        <h3>Create Player</h3>
+        <h3>Associar jogador a equipa</h3>
         <label asp-for="ID">ID</label>
-        <input asp-for="ID" name="ID" />
-        <span asp-validation-for="ID" class="text-danger"></span>
-
-        <label asp-for="TeamID">Team</label>
-        <input asp-for="TeamID" name="TeamID" />
-        <span asp-validation-for="TeamID" class="text-danger">
-        </span>
-
+        <input asp-for="ID" name="ID" type="number" />
+        <label asp-for="TeamID">Equipa</label>
+        <select asp-for="TeamID" name="TeamID" class="form-select">
+            @foreach (var team in DataBaseModel.ChampionShips.SelectMany(c => c.Tournaments ?? new List<TournamentModel>()).SelectMany(t => t.Teams ?? new List<TeamModel>()))
+            {
+                <option value="@team.ID">@team.Name (ID: @team.ID)</option>
+            }
+        </select>
         <label asp-for="Name">Name</label>
         <input asp-for="Name" name="Name" />
-        <span asp-validation-for="Name" class="text-danger"> </span>
-
         <label asp-for="NickName">Nick Name</label>
         <input asp-for="NickName" name="NickName" />
-        <span asp-validation-for="NickName" class="text-danger"> </span>
-
         <label asp-for="Age">Age</label>
-        <input asp-for="Age" name="Age" type="number" />
-        <span asp-validation-for="Age" class="text-danger"> </span>
-
-        <button type="submit" class="btn btn-success">Create</button>
+        <input asp-for="Age" name="Age" type="number" min="1" />
+        <button type="submit" class="btn btn-success">Associar jogador</button>
     </div>
 </form>
-@section Scripts {
-    <partial name="_ValidationScriptsPartial" />
-}
