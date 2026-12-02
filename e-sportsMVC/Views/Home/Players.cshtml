@@ -1,27 +1,35 @@
-﻿@model IEnumerable<e_sportsMVC.Models.PlayerModel>
+@model IEnumerable<e_sportsMVC.Models.PlayerModel>
 
-@*
-    For more information on enabling MVC for empty projects, visit https://go.microsoft.com/fwlink/?LinkID=397860
-*@
-
-@{
-    var ChampionShips = Model;
+@if (TempData["Error"] != null)
+{
+    <div class="alert alert-danger">@TempData["Error"]</div>
 }
+@if (TempData["Success"] != null)
+{
+    <div class="alert alert-success">@TempData["Success"]</div>
+}
+<form asp-action="Players" method="get" class="row g-2 mb-3">
+    <div class="col-auto">
+        <input type="text" name="search" value="@ViewBag.Search" class="form-control" placeholder="Nome ou nickname" />
+    </div>
+    <div class="col-auto">
+        <select name="teamId" class="form-select">
+            <option value="">Todas as equipas</option>
+            @foreach (TeamModel team in (IEnumerable<TeamModel>)ViewBag.Teams)
+            {
+                <option value="@team.ID" selected="@(ViewBag.TeamId != null && (int)ViewBag.TeamId == team.ID)">@team.Name</option>
+            }
+        </select>
+    </div>
+    <div class="col-auto">
+        <button type="submit" class="btn btn-primary">Filtrar</button>
+        <a asp-action="Players" class="btn btn-secondary">Limpar</a>
+    </div>
+</form>
 
 <div>
     <table class="table">
-        <thead>
-            <tr>
-                <th>ID</th>
-                <th>Team</th>
-                <th>Name</th>
-                <th>Nickname</th>
-                <th>Age</th>
-                <th>Points</th>
-                <th style="width: 50px;">Delete</th>
-                <th style="width: 30px;">Edit</th>
-            </tr>
-        </thead>
+        <thead><tr><th>ID</th><th>Team</th><th>Name</th><th>Nickname</th><th>Age</th><th>Points</th><th>Delete</th><th>Edit</th></tr></thead>
         <tbody>
             @if (Model != null && Model.Any())
             {
@@ -33,30 +41,23 @@
                         <td>@player.Name</td>
                         <td>@player.NickName</td>
                         <td>@player.Age</td>
+                        <td>@(player.Points?.Sum() ?? 0)</td>
                         <td>
-                            <details>
-                                <summary>Points(@player.Points.Count())</summary>
-                                <ul>
-                                    @foreach (int points in player.Points)
-                                    {
-                                        <li>@points Points</li>
-                                    }
-                                </ul>
-                            </details>
-                        </td>
-                        <td style="width: 50px;">
                             <form asp-action="DeletePlayer" method="post" onsubmit="return confirm('Eliminar?');">
                                 <input type="hidden" name="id" value="@player.ID" />
                                 <button type="submit" class="btn btn-danger btn-sm">Delete</button>
                             </form>
                         </td>
-                        <td style="width: 30px;"><a asp-action="EditPlayer" asp-route-id="@player.ID" class="btn btn-primary btn-sm">Edit</a></td>
+                        <td><a asp-action="EditPlayer" asp-route-id="@player.ID" class="btn btn-primary btn-sm">Edit</a></td>
                     </tr>
                 }
             }
+            else
+            {
+                <tr><td colspan="8">Não existem jogadores.</td></tr>
+            }
         </tbody>
     </table>
-
 </div>
 
 <partial name="_Players" model="new e_sportsMVC.Models.PlayerModel()"></partial>
