@@ -90,7 +90,7 @@ namespace e_sportsMVC.Controllers
             if (selectedTournament == null)
                 return View(new List<TeamStandingModel>());
 
-            var standings = selectedTournament.Teams.Select(team =>
+            var standings = (selectedTournament.Teams ?? new List<TeamModel>()).Select(team =>
             {
                 var teamMatches = (selectedTournament.Matches ?? new List<MatchModel>()).Where(m =>
                     m.State == MatchModel.enumState.Finished &&
@@ -293,8 +293,8 @@ namespace e_sportsMVC.Controllers
                 return RedirectToAction("Matches");
             }
 
-            bool teamAExists = tournament.Teams.Any(t => t.ID.ToString() == match.TeamAID);
-            bool teamBExists = tournament.Teams.Any(t => t.ID.ToString() == match.TeamBID);
+            bool teamAExists = (tournament.Teams ?? new List<TeamModel>()).Any(t => t.ID.ToString() == match.TeamAID);
+            bool teamBExists = (tournament.Teams ?? new List<TeamModel>()).Any(t => t.ID.ToString() == match.TeamBID);
             if (!teamAExists || !teamBExists)
             {
                 TempData["Error"] = "As duas equipas têm de estar inscritas no torneio selecionado.";
@@ -411,6 +411,10 @@ namespace e_sportsMVC.Controllers
         {
             foreach (var tournament in AllTournaments())
             {
+                var item = tournament.Teams?.FirstOrDefault(t => t.ID == id);
+                if (item == null)
+                    continue;
+
                 bool hasMatches = (tournament.Matches ?? new List<MatchModel>()).Any(m =>
                     m.TeamAID == id.ToString() || m.TeamBID == id.ToString());
 
@@ -419,12 +423,9 @@ namespace e_sportsMVC.Controllers
                     TempData["Error"] = "Não é possível eliminar esta equipa porque está associada a partidas.";
                     return RedirectToAction("Teams");
                 }
-            }
 
-            foreach (var tournament in AllTournaments())
-            {
-                var item = tournament.Teams?.FirstOrDefault(t => t.ID == id);
-                if (item != null) { tournament.Teams!.Remove(item); break; }
+                tournament.Teams!.Remove(item);
+                break;
             }
             return RedirectToAction("Teams");
         }
