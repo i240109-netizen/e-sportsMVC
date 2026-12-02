@@ -17,20 +17,20 @@ namespace e_sportsMVC.Models
         {
             new MatchModel
             {
-                ID = "1", TournamentID = "T000", Date = DateTime.Now.AddDays(-1),
-                TeamAID = "Team Alpha", TeamBID = "Team Beta", ResultA = 2, ResultB = 1,
+                ID = "1", TournamentID = "1", Date = DateTime.Now.AddDays(-1),
+                TeamAID = "1", TeamBID = "2", ResultA = 2, ResultB = 1,
                 State = MatchModel.enumState.Finished
             },
             new MatchModel
             {
-                ID = "2", TournamentID = "T001", Date = DateTime.Now.AddHours(2),
-                TeamAID = "Team Gamma", TeamBID = "Team Delta", ResultA = 0, ResultB = 0,
+                ID = "2", TournamentID = "1", Date = DateTime.Now.AddHours(2),
+                TeamAID = "1", TeamBID = "2", ResultA = 0, ResultB = 0,
                 State = MatchModel.enumState.InProgress
             },
             new MatchModel
             {
-                ID = "3", TournamentID = "T002", Date = DateTime.Now.AddDays(3),
-                TeamAID = "Team Omega", TeamBID = "Team Zeta", ResultA = 8, ResultB = 5,
+                ID = "3", TournamentID = "1", Date = DateTime.Now.AddDays(3),
+                TeamAID = "1", TeamBID = "2", ResultA = 8, ResultB = 5,
                 State = MatchModel.enumState.NotStarted
             }
         };
