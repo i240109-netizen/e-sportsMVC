@@ -1,86 +1,27 @@
-﻿@model IEnumerable<e_sportsMVC.Models.TournamentModel>
+@model IEnumerable<e_sportsMVC.Models.TournamentModel>
 
-@*
-    For more information on enabling MVC for empty projects, visit https://go.microsoft.com/fwlink/?LinkID=397860
-*@
-@{
-}
-
+@if (TempData["Error"] != null) { <div class="alert alert-danger">@TempData["Error"]</div> }
+<form asp-action="Tournaments" method="get" class="row g-2 mb-3">
+    <div class="col-auto"><input type="text" name="search" value="@ViewBag.Search" class="form-control" placeholder="Nome do torneio ou jogo" /></div>
+    <div class="col-auto"><button type="submit" class="btn btn-primary">Pesquisar</button><a asp-action="Tournaments" class="btn btn-secondary">Limpar</a></div>
+</form>
 <div>
-    <form asp-action="SelectChampionShip" method="post">
-        <div class="form-group">
-            <label for="championShipSelect">Campeonato</label>
-            <select id="championShipSelect" name="selectedChampionShipId" class="form-select">
-                <option value="">-- Selecione um campeonato --</option>
-                @foreach (var item in DataBaseModel.ChampionShips)
-                {
-                    <option value="@item.Name">@item.Name</option>
-                }
-            </select>
-        </div>
-
-        <button type="submit" class="btn btn-primary mt-2">Confirmar</button>
-    </form>
     <table class="table">
-        <thead>
-            <tr>
-                <th>ID</th>
-                <th>ChampionShip</th>
-                <th>Name</th>
-                <th>Game</th>
-                <th>State</th>
-                <th style="width: 30px;">Teams</th>
-                <th style="width: 30px;">Matchs</th>
-                <th style="width: 50px;">Delete</th>
-                <th style="width: 30px;">Edit</th>
-            </tr>
-        </thead>
+        <thead><tr><th>ID</th><th>Championship</th><th>Name</th><th>Game</th><th>State</th><th>Teams</th><th>Matches</th><th>Delete</th><th>Edit</th></tr></thead>
         <tbody>
-            @if (@Model.Any() && @Model != null)
+            @if (Model != null && Model.Any())
             {
                 @foreach (TournamentModel tournament in Model)
                 {
                     <tr>
-                        <td>@tournament.ID</td>
-                        <td>@tournament.ChampionShipId</td>
-                        <td>@tournament.Name</td>
-                        <td>@tournament.Game</td>
-                        <td>@tournament.State</td>
-                        <td>
-                            <details>
-                                <summary>Teams (@tournament.Teams.Count())</summary>
-                                <ul>
-                                    @foreach (TeamModel team in tournament.Teams)
-                                    {
-                                        <li>@team.Name</li>
-                                    }
-                                </ul>
-                            </details>
-                        </td>
-                        <td>
-                            <details>
-                                <summary>Matches (@tournament.Matches.Count())</summary>
-                                <ul>
-                                    @foreach (MatchModel match in tournament.Matches)
-                                    {
-                                        <li>@match.ID @match.State</li>
-                                    }
-                                </ul>
-                            </details>
-                        </td>
-                        <td style="width: 50px;">
-                            <form asp-action="DeleteTournament" method="post" onsubmit="return confirm('Eliminar?');">
-                                <input type="hidden" name="id" value="@tournament.ID" />
-                                <button type="submit" class="btn btn-danger btn-sm">Delete</button>
-                            </form>
-                        </td>
-                        <td style="width: 30px;"><a asp-action="EditTournament" asp-route-id="@tournament.ID" class="btn btn-primary btn-sm">Edit</a></td>
+                        <td>@tournament.ID</td><td>@tournament.ChampionShipId</td><td>@tournament.Name</td><td>@tournament.Game</td><td>@tournament.State</td>
+                        <td>@(tournament.Teams?.Count ?? 0)</td><td>@(tournament.Matches?.Count ?? 0)</td>
+                        <td><form asp-action="DeleteTournament" method="post"><input type="hidden" name="id" value="@tournament.ID" /><button type="submit" class="btn btn-danger btn-sm">Delete</button></form></td>
+                        <td><a asp-action="EditTournament" asp-route-id="@tournament.ID" class="btn btn-primary btn-sm">Edit</a></td>
                     </tr>
                 }
             }
         </tbody>
     </table>
 </div>
-
-
 <partial name="_Tournaments" model="new e_sportsMVC.Models.TournamentModel()"></partial>

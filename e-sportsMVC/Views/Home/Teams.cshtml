@@ -1,23 +1,23 @@
-﻿@model IEnumerable<e_sportsMVC.Models.TeamModel>
+@model IEnumerable<e_sportsMVC.Models.TeamModel>
 
-@*
-    For more information on enabling MVC for empty projects, visit https://go.microsoft.com/fwlink/?LinkID=397860
-*@
-@{
+@if (TempData["Error"] != null)
+{
+    <div class="alert alert-danger">@TempData["Error"]</div>
 }
+<form asp-action="Teams" method="get" class="row g-2 mb-3">
+    <div class="col-auto">
+        <input type="text" name="search" value="@ViewBag.Search" class="form-control" placeholder="Pesquisar equipa ou país" />
+    </div>
+    <div class="col-auto">
+        <button type="submit" class="btn btn-primary">Pesquisar</button>
+        <a asp-action="Teams" class="btn btn-secondary">Limpar</a>
+    </div>
+</form>
 
 <div>
     <table class="table">
         <thead>
-            <tr>
-                <th>ID</th>
-                <th>Captain</th>
-                <th>Name</th>
-                <th>Country</th>
-                <th style="width: 30px;">Players</th>
-                <th style="width: 50px;">Delete</th>
-                <th style="width: 30px;">Edit</th>
-            </tr>
+            <tr><th>ID</th><th>Captain</th><th>Name</th><th>Country</th><th>Players</th><th>Delete</th><th>Edit</th></tr>
         </thead>
         <tbody>
             @if (Model != null && Model.Any())
@@ -31,24 +31,28 @@
                         <td>@team.Country</td>
                         <td>
                             <details>
-                                <summary>Players(@team.Players.Count())</summary>
+                                <summary>Players (@(team.Players?.Count ?? 0))</summary>
                                 <ul>
-                                    @foreach (PlayerModel player in team.Players)
+                                    @foreach (PlayerModel player in team.Players ?? new List<PlayerModel>())
                                     {
                                         <li>@player.NickName</li>
                                     }
                                 </ul>
                             </details>
                         </td>
-                        <td style="width: 50px;">
+                        <td>
                             <form asp-action="DeleteTeam" method="post" onsubmit="return confirm('Eliminar?');">
                                 <input type="hidden" name="id" value="@team.ID" />
                                 <button type="submit" class="btn btn-danger btn-sm">Delete</button>
                             </form>
                         </td>
-                        <td style="width: 30px;"><a asp-action="EditTeam" asp-route-id="@team.ID" class="btn btn-primary btn-sm">Edit</a></td>
+                        <td><a asp-action="EditTeam" asp-route-id="@team.ID" class="btn btn-primary btn-sm">Edit</a></td>
                     </tr>
                 }
+            }
+            else
+            {
+                <tr><td colspan="7">Não existem equipas.</td></tr>
             }
         </tbody>
     </table>

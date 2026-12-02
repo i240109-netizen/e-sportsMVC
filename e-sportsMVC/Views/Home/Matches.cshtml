@@ -1,62 +1,49 @@
-﻿@model IEnumerable<e_sportsMVC.Models.MatchModel>
-@*
-    For more information on enabling MVC for empty projects, visit https://go.microsoft.com/fwlink/?LinkID=397860
-*@
-@{
-}
+@model IEnumerable<e_sportsMVC.Models.MatchModel>
 
+@if (TempData["Error"] != null)
+{
+    <div class="alert alert-danger">@TempData["Error"]</div>
+}
+@if (TempData["Success"] != null)
+{
+    <div class="alert alert-success">@TempData["Success"]</div>
+}
+<form asp-action="Matches" method="get" class="row g-2 mb-3">
+    <div class="col-auto"><input type="text" name="search" value="@ViewBag.Search" class="form-control" placeholder="ID, torneio ou equipa" /></div>
+    <div class="col-auto"><button type="submit" class="btn btn-primary">Pesquisar</button><a asp-action="Matches" class="btn btn-secondary">Limpar</a></div>
+</form>
 <div>
     <table class="table">
-        <thead>
-            <tr>
-                <th>ID</th>
-                <th>Tourment</th>
-                <th>Date</th>
-                <th>Team A</th>
-                <th>Team B</th>
-                <th>Result A</th>
-                <th>Result B</th>
-                <th>State</th>
-                <th>Actions</th> <!-- Apenas cabeçalho limpo -->
-            </tr>
-        </thead>
-        <tbody id="players">
+        <thead><tr><th>ID</th><th>Tournament</th><th>Date</th><th>Team A</th><th>Team B</th><th>Result A</th><th>Result B</th><th>State</th><th>Actions</th></tr></thead>
+        <tbody>
             @if (Model != null && Model.Any())
             {
                 @foreach (var match in Model)
                 {
                     <tr>
-                        <td>@match.ID</td>
-                        <td>@match.TournamentID</td>
-                        <td>@match.Date</td>
-                        <td>@match.TeamAID</td>
-                        <td>@match.TeamBID</td>
-                        <td>@match.ResultA</td>
-                        <td>@match.ResultB</td>
+                        <td>@match.ID</td><td>@match.TournamentID</td><td>@match.Date</td>
+                        <td>@match.TeamAID</td><td>@match.TeamBID</td><td>@match.ResultA</td><td>@match.ResultB</td><td>@match.State</td>
                         <td>
-                            @* Se for apenas para mostrar/selecionar visualmente *@
-                            <select asp-for="@match.State" asp-items="Html.GetEnumSelectList<e_sportsMVC.Models.MatchModel.enumState>()" class="form-control">
-                                <option value="">-- Seleciona o Estado --</option>
-                            </select>
-                        </td>
-                        <td style="width: 50px;">
+                            <form asp-action="RecordMatchResult" method="post" class="d-flex gap-1 mb-1">
+                                <input type="hidden" name="id" value="@match.ID" />
+                                <input type="number" min="0" name="resultA" value="@match.ResultA" class="form-control form-control-sm" style="width:65px" />
+                                <input type="number" min="0" name="resultB" value="@match.ResultB" class="form-control form-control-sm" style="width:65px" />
+                                <button type="submit" class="btn btn-success btn-sm">Registar</button>
+                            </form>
                             <form asp-action="DeleteMatch" method="post" onsubmit="return confirm('Eliminar?');">
                                 <input type="hidden" name="id" value="@match.ID" />
                                 <button type="submit" class="btn btn-danger btn-sm">Delete</button>
+                                <a asp-action="EditMatch" asp-route-id="@match.ID" class="btn btn-primary btn-sm">Edit</a>
                             </form>
                         </td>
-                        <td style="width: 30px;"><a asp-action="EditMatch" asp-route-id="@match.ID" class="btn btn-primary btn-sm">Edit</a></td>
                     </tr>
                 }
             }
             else
             {
-                <tr>
-                    <td colspan="10" class="text-center">Não existem partidas registadas.</td>
-                </tr>
+                <tr><td colspan="9" class="text-center">Não existem partidas registadas.</td></tr>
             }
         </tbody>
     </table>
 </div>
-
 <partial name="_Matches" model="new e_sportsMVC.Models.MatchModel()"></partial>
