@@ -301,9 +301,9 @@ namespace e_sportsMVC.Controllers
                 return RedirectToAction("Matches");
             }
 
-            if (match.Date < DateTime.Now)
+            if (match.Date == default)
             {
-                TempData["Error"] = "A data da partida não pode estar no passado.";
+                TempData["Error"] = "Indica uma data válida para a partida.";
                 return RedirectToAction("Matches");
             }
 
