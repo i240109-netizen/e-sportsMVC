@@ -1,4 +1,4 @@
-﻿namespace e_sportsMVC.Models
+namespace e_sportsMVC.Models
 {
     public class UserModel
     {
@@ -44,6 +44,9 @@
             get { return m_Role; }
             set { m_Role = value; }
         }
+
+        public UserModel()
+        { }
 
         public UserModel(int id, string fullName, string email, enumRole role, string password = "")
         {
