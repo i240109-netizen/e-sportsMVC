@@ -17,8 +17,12 @@ namespace e_sportsMVC.Controllers
         public IActionResult Privacy() => View();
         public IActionResult ChampionShips() => View();
 
+        // ================= MATCHES =================
+
         public IActionResult Matches(string search)
         {
+            UpdateMatchStates();
+
             var matches = AllTournaments()
                 .SelectMany(t => t.Matches ?? new List<MatchModel>())
                 .AsEnumerable();
@@ -83,6 +87,7 @@ namespace e_sportsMVC.Controllers
         public IActionResult Standings(int? tournamentId)
         {
             var tournaments = AllTournaments().ToList();
+
             var selectedTournament = tournamentId.HasValue
                 ? tournaments.FirstOrDefault(t => t.ID == tournamentId.Value)
                 : tournaments.FirstOrDefault();
@@ -128,6 +133,7 @@ namespace e_sportsMVC.Controllers
             ViewBag.Tournaments = tournaments;
             ViewBag.TournamentId = selectedTournament.ID;
             ViewBag.TournamentName = selectedTournament.Name;
+
             return View(standings);
         }
 
@@ -148,6 +154,7 @@ namespace e_sportsMVC.Controllers
                 .ToList();
 
             var teams = new List<TeamStandingModel>();
+
             foreach (var tournament in AllTournaments())
             {
                 foreach (var team in tournament.Teams ?? new List<TeamModel>())
@@ -155,13 +162,16 @@ namespace e_sportsMVC.Controllers
                     var teamMatches = (tournament.Matches ?? new List<MatchModel>()).Where(m =>
                         m.State == MatchModel.enumState.Finished &&
                         (m.TeamAID == team.ID.ToString() || m.TeamBID == team.ID.ToString()));
+
                     int wins = 0;
                     int draws = 0;
+
                     foreach (var match in teamMatches)
                     {
                         bool isTeamA = match.TeamAID == team.ID.ToString();
                         int ownScore = isTeamA ? match.ResultA : match.ResultB;
                         int otherScore = isTeamA ? match.ResultB : match.ResultA;
+
                         if (ownScore > otherScore) wins++;
                         else if (ownScore == otherScore) draws++;
                     }
@@ -178,7 +188,12 @@ namespace e_sportsMVC.Controllers
             }
 
             ViewBag.TopPlayers = players;
-            ViewBag.TopTeams = teams.OrderByDescending(t => t.Points).ThenByDescending(t => t.Wins).Take(3).ToList();
+            ViewBag.TopTeams = teams
+                .OrderByDescending(t => t.Points)
+                .ThenByDescending(t => t.Wins)
+                .Take(3)
+                .ToList();
+
             return View();
         }
 
@@ -188,10 +203,13 @@ namespace e_sportsMVC.Controllers
                 .FirstOrDefault(c => c.ID == championshipId);
 
             var tournaments = championship?.Tournaments ?? new List<TournamentModel>();
+
             return PartialView("_TournamentsTable", tournaments);
         }
 
         public IActionResult Login() => RedirectToAction("Login", "Account");
+
+        // ================= CREATE =================
 
         [HttpPost]
         public IActionResult CreateChampionShip(ChampionShipModel championship)
@@ -200,6 +218,7 @@ namespace e_sportsMVC.Controllers
             {
                 championship.Tournaments ??= new List<TournamentModel>();
                 DataBaseModel.ChampionShips.Add(championship);
+
                 return RedirectToAction("ChampionShips");
             }
 
@@ -213,7 +232,9 @@ namespace e_sportsMVC.Controllers
             {
                 tournament.Matches ??= new List<MatchModel>();
                 tournament.Teams ??= new List<TeamModel>();
-                var targetChamp = DataBaseModel.ChampionShips.FirstOrDefault(c => c.ID == tournament.ChampionShipId);
+
+                var targetChamp = DataBaseModel.ChampionShips
+                    .FirstOrDefault(c => c.ID == tournament.ChampionShipId);
 
                 if (targetChamp == null)
                 {
@@ -224,6 +245,7 @@ namespace e_sportsMVC.Controllers
                 targetChamp.Tournaments ??= new List<TournamentModel>();
                 targetChamp.Tournaments.Add(tournament);
             }
+
             return RedirectToAction("Tournaments");
         }
 
@@ -233,7 +255,9 @@ namespace e_sportsMVC.Controllers
             if (ModelState.IsValid)
             {
                 team.Players ??= new List<PlayerModel>();
+
                 var targetTournament = AllTournaments().FirstOrDefault();
+
                 if (targetTournament != null)
                 {
                     if (AllTeams().Any(t => t.ID == team.ID))
@@ -241,9 +265,11 @@ namespace e_sportsMVC.Controllers
                         TempData["Error"] = "Já existe uma equipa com esse ID.";
                         return RedirectToAction("Teams");
                     }
+
                     targetTournament.Teams.Add(team);
                 }
             }
+
             return RedirectToAction("Teams");
         }
 
@@ -251,13 +277,15 @@ namespace e_sportsMVC.Controllers
         public IActionResult CreatePlayer(PlayerModel player)
         {
             var targetTeam = AllTeams().FirstOrDefault(t => t.ID == player.TeamID);
+
             if (targetTeam == null)
             {
                 TempData["Error"] = "A equipa selecionada não existe.";
                 return RedirectToAction("Players");
             }
 
-            if (AllTeams().SelectMany(t => t.Players ?? new List<PlayerModel>()).Any(p => p.ID == player.ID))
+            if (AllTeams().SelectMany(t => t.Players ?? new List<PlayerModel>())
+                .Any(p => p.ID == player.ID))
             {
                 TempData["Error"] = "Já existe um jogador com esse ID.";
                 return RedirectToAction("Players");
@@ -266,14 +294,18 @@ namespace e_sportsMVC.Controllers
             targetTeam.Players ??= new List<PlayerModel>();
             player.Points ??= new List<int>();
             targetTeam.Players.Add(player);
+
             TempData["Success"] = "Jogador associado à equipa com sucesso.";
+
             return RedirectToAction("Players");
         }
 
         [HttpPost]
         public IActionResult CreateMatch(MatchModel match)
         {
-            var tournament = AllTournaments().FirstOrDefault(t => t.ID.ToString() == match.TournamentID);
+            var tournament = AllTournaments()
+                .FirstOrDefault(t => t.ID.ToString() == match.TournamentID);
+
             if (tournament == null)
             {
                 TempData["Error"] = "O torneio selecionado não existe.";
@@ -281,6 +313,7 @@ namespace e_sportsMVC.Controllers
             }
 
             tournament.Matches ??= new List<MatchModel>();
+
             if (tournament.Matches.Any(m => m.ID == match.ID))
             {
                 TempData["Error"] = "Já existe uma partida com esse ID neste torneio.";
@@ -293,8 +326,12 @@ namespace e_sportsMVC.Controllers
                 return RedirectToAction("Matches");
             }
 
-            bool teamAExists = (tournament.Teams ?? new List<TeamModel>()).Any(t => t.ID.ToString() == match.TeamAID);
-            bool teamBExists = (tournament.Teams ?? new List<TeamModel>()).Any(t => t.ID.ToString() == match.TeamBID);
+            bool teamAExists = (tournament.Teams ?? new List<TeamModel>())
+                .Any(t => t.ID.ToString() == match.TeamAID);
+
+            bool teamBExists = (tournament.Teams ?? new List<TeamModel>())
+                .Any(t => t.ID.ToString() == match.TeamBID);
+
             if (!teamAExists || !teamBExists)
             {
                 TempData["Error"] = "As duas equipas têm de estar inscritas no torneio selecionado.";
@@ -309,19 +346,33 @@ namespace e_sportsMVC.Controllers
 
             match.ResultA = 0;
             match.ResultB = 0;
-            match.State = MatchModel.enumState.NotStarted;
+            match.State = GetMatchState(match);
+
             tournament.Matches.Add(match);
+
             TempData["Success"] = "Partida agendada com sucesso.";
+
             return RedirectToAction("Matches");
         }
 
         [HttpPost]
         public IActionResult RecordMatchResult(string id, int resultA, int resultB)
         {
-            var match = AllTournaments().SelectMany(t => t.Matches ?? new List<MatchModel>())
+            var match = AllTournaments()
+                .SelectMany(t => t.Matches ?? new List<MatchModel>())
                 .FirstOrDefault(m => m.ID == id);
 
-            if (match == null) return NotFound();
+            if (match == null)
+                return NotFound();
+
+            match.State = GetMatchState(match);
+
+            if (match.State != MatchModel.enumState.InProgress)
+            {
+                TempData["Error"] = "Só podes registar resultados de partidas que estejam a decorrer.";
+                return RedirectToAction("Matches");
+            }
+
             if (resultA < 0 || resultB < 0)
             {
                 TempData["Error"] = "Os resultados não podem ser negativos.";
@@ -330,18 +381,45 @@ namespace e_sportsMVC.Controllers
 
             match.ResultA = resultA;
             match.ResultB = resultB;
-            match.State = MatchModel.enumState.Finished;
+
             TempData["Success"] = "Resultado registado com sucesso.";
+
             return RedirectToAction("Matches");
+        }
+
+        // ================= MATCH STATE =================
+
+        private static MatchModel.enumState GetMatchState(MatchModel match)
+        {
+            DateTime now = DateTime.Now;
+
+            if (now < match.Date)
+                return MatchModel.enumState.NotStarted;
+
+            if (now >= match.Date.AddMinutes(90))
+                return MatchModel.enumState.Finished;
+
+            return MatchModel.enumState.InProgress;
+        }
+
+        private static void UpdateMatchStates()
+        {
+            foreach (var match in AllTournaments()
+                .SelectMany(t => t.Matches ?? new List<MatchModel>()))
+            {
+                match.State = GetMatchState(match);
+            }
         }
 
         // ================= HELPERS =================
 
         private static IEnumerable<TournamentModel> AllTournaments() =>
-            DataBaseModel.ChampionShips.SelectMany(c => c.Tournaments ?? new List<TournamentModel>());
+            DataBaseModel.ChampionShips.SelectMany(c =>
+                c.Tournaments ?? new List<TournamentModel>());
 
         private static IEnumerable<TeamModel> AllTeams() =>
-            AllTournaments().SelectMany(t => t.Teams ?? new List<TeamModel>());
+            AllTournaments().SelectMany(t =>
+                t.Teams ?? new List<TeamModel>());
 
         // ================= CHAMPIONSHIPS =================
 
@@ -349,7 +427,10 @@ namespace e_sportsMVC.Controllers
         public IActionResult DeleteChampionShip(int id)
         {
             var item = DataBaseModel.ChampionShips.FirstOrDefault(c => c.ID == id);
-            if (item != null) DataBaseModel.ChampionShips.Remove(item);
+
+            if (item != null)
+                DataBaseModel.ChampionShips.Remove(item);
+
             return RedirectToAction("ChampionShips");
         }
 
@@ -357,7 +438,10 @@ namespace e_sportsMVC.Controllers
         public IActionResult EditChampionShip(int id)
         {
             var item = DataBaseModel.ChampionShips.FirstOrDefault(c => c.ID == id);
-            if (item == null) return NotFound();
+
+            if (item == null)
+                return NotFound();
+
             return View(item);
         }
 
@@ -365,9 +449,13 @@ namespace e_sportsMVC.Controllers
         public IActionResult EditChampionShip(int id, string name, string? year)
         {
             var item = DataBaseModel.ChampionShips.FirstOrDefault(c => c.ID == id);
-            if (item == null) return NotFound();
+
+            if (item == null)
+                return NotFound();
+
             item.Name = name;
             item.Year = year;
+
             return RedirectToAction("ChampionShips");
         }
 
@@ -379,8 +467,14 @@ namespace e_sportsMVC.Controllers
             foreach (var c in DataBaseModel.ChampionShips)
             {
                 var item = c.Tournaments?.FirstOrDefault(t => t.ID == id);
-                if (item != null) { c.Tournaments!.Remove(item); break; }
+
+                if (item != null)
+                {
+                    c.Tournaments!.Remove(item);
+                    break;
+                }
             }
+
             return RedirectToAction("Tournaments");
         }
 
@@ -388,19 +482,31 @@ namespace e_sportsMVC.Controllers
         public IActionResult EditTournament(int id)
         {
             var item = AllTournaments().FirstOrDefault(t => t.ID == id);
-            if (item == null) return NotFound();
+
+            if (item == null)
+                return NotFound();
+
             return View(item);
         }
 
         [HttpPost]
-        public IActionResult EditTournament(int id, int championShipId, string name, string game, TournamentModel.enumState state)
+        public IActionResult EditTournament(
+            int id,
+            int championShipId,
+            string name,
+            string game,
+            TournamentModel.enumState state)
         {
             var item = AllTournaments().FirstOrDefault(t => t.ID == id);
-            if (item == null) return NotFound();
+
+            if (item == null)
+                return NotFound();
+
             item.ChampionShipId = championShipId;
             item.Name = name;
             item.Game = game;
             item.State = state;
+
             return RedirectToAction("Tournaments");
         }
 
@@ -412,11 +518,13 @@ namespace e_sportsMVC.Controllers
             foreach (var tournament in AllTournaments())
             {
                 var item = tournament.Teams?.FirstOrDefault(t => t.ID == id);
+
                 if (item == null)
                     continue;
 
-                bool hasMatches = (tournament.Matches ?? new List<MatchModel>()).Any(m =>
-                    m.TeamAID == id.ToString() || m.TeamBID == id.ToString());
+                bool hasMatches = (tournament.Matches ?? new List<MatchModel>())
+                    .Any(m => m.TeamAID == id.ToString() ||
+                              m.TeamBID == id.ToString());
 
                 if (hasMatches)
                 {
@@ -427,6 +535,7 @@ namespace e_sportsMVC.Controllers
                 tournament.Teams!.Remove(item);
                 break;
             }
+
             return RedirectToAction("Teams");
         }
 
@@ -434,7 +543,10 @@ namespace e_sportsMVC.Controllers
         public IActionResult EditTeam(int id)
         {
             var item = AllTeams().FirstOrDefault(t => t.ID == id);
-            if (item == null) return NotFound();
+
+            if (item == null)
+                return NotFound();
+
             return View(item);
         }
 
@@ -442,10 +554,14 @@ namespace e_sportsMVC.Controllers
         public IActionResult EditTeam(int id, int captainId, string name, string country)
         {
             var item = AllTeams().FirstOrDefault(t => t.ID == id);
-            if (item == null) return NotFound();
+
+            if (item == null)
+                return NotFound();
+
             item.CaptainId = captainId;
             item.Name = name;
             item.Country = country;
+
             return RedirectToAction("Teams");
         }
 
@@ -457,35 +573,59 @@ namespace e_sportsMVC.Controllers
             foreach (var team in AllTeams())
             {
                 var item = team.Players?.FirstOrDefault(p => p.ID == id);
-                if (item != null) { team.Players!.Remove(item); break; }
+
+                if (item != null)
+                {
+                    team.Players!.Remove(item);
+                    break;
+                }
             }
+
             return RedirectToAction("Players");
         }
 
         [HttpGet]
         public IActionResult EditPlayer(int id)
         {
-            var item = AllTeams().SelectMany(t => t.Players ?? new List<PlayerModel>()).FirstOrDefault(p => p.ID == id);
-            if (item == null) return NotFound();
+            var item = AllTeams()
+                .SelectMany(t => t.Players ?? new List<PlayerModel>())
+                .FirstOrDefault(p => p.ID == id);
+
+            if (item == null)
+                return NotFound();
+
             return View(item);
         }
 
         [HttpPost]
-        public IActionResult EditPlayer(int id, int teamId, string name, string nickName, int age)
+        public IActionResult EditPlayer(
+            int id,
+            int teamId,
+            string name,
+            string nickName,
+            int age)
         {
-            var oldTeam = AllTeams().FirstOrDefault(t => t.Players != null && t.Players.Any(p => p.ID == id));
+            var oldTeam = AllTeams()
+                .FirstOrDefault(t => t.Players != null &&
+                                     t.Players.Any(p => p.ID == id));
+
             var newTeam = AllTeams().FirstOrDefault(t => t.ID == teamId);
+
             var item = oldTeam?.Players?.FirstOrDefault(p => p.ID == id);
 
-            if (item == null || newTeam == null) return NotFound();
+            if (item == null || newTeam == null)
+                return NotFound();
 
             oldTeam!.Players!.Remove(item);
+
             item.TeamID = teamId;
             item.Name = name;
             item.NickName = nickName;
             item.Age = age;
+
             newTeam.Players ??= new List<PlayerModel>();
             newTeam.Players.Add(item);
+
             return RedirectToAction("Players");
         }
 
@@ -497,28 +637,57 @@ namespace e_sportsMVC.Controllers
             foreach (var t in AllTournaments())
             {
                 var item = t.Matches?.FirstOrDefault(m => m.ID == id);
-                if (item != null) { t.Matches!.Remove(item); break; }
+
+                if (item != null)
+                {
+                    t.Matches!.Remove(item);
+                    break;
+                }
             }
+
             return RedirectToAction("Matches");
         }
 
         [HttpGet]
         public IActionResult EditMatch(string id)
         {
-            var item = AllTournaments().SelectMany(t => t.Matches ?? new List<MatchModel>()).FirstOrDefault(m => m.ID == id);
-            if (item == null) return NotFound();
+            var item = AllTournaments()
+                .SelectMany(t => t.Matches ?? new List<MatchModel>())
+                .FirstOrDefault(m => m.ID == id);
+
+            if (item == null)
+                return NotFound();
+
             return View(item);
         }
 
         [HttpPost]
-        public IActionResult EditMatch(string id, string tournamentID, DateTime date, string teamAID, string teamBID, int resultA, int resultB, MatchModel.enumState state)
+        public IActionResult EditMatch(
+            string id,
+            string tournamentID,
+            DateTime date,
+            string teamAID,
+            string teamBID,
+            int resultA,
+            int resultB,
+            MatchModel.enumState state)
         {
-            var tournament = AllTournaments().FirstOrDefault(t => t.ID.ToString() == tournamentID);
-            var item = AllTournaments().SelectMany(t => t.Matches ?? new List<MatchModel>()).FirstOrDefault(m => m.ID == id);
-            if (item == null || tournament == null) return NotFound();
+            var tournament = AllTournaments()
+                .FirstOrDefault(t => t.ID.ToString() == tournamentID);
 
-            if (teamAID == teamBID || !(tournament.Teams ?? new List<TeamModel>()).Any(t => t.ID.ToString() == teamAID) ||
-                !(tournament.Teams ?? new List<TeamModel>()).Any(t => t.ID.ToString() == teamBID) || resultA < 0 || resultB < 0)
+            var item = AllTournaments()
+                .SelectMany(t => t.Matches ?? new List<MatchModel>())
+                .FirstOrDefault(m => m.ID == id);
+
+            if (item == null || tournament == null)
+                return NotFound();
+
+            if (teamAID == teamBID ||
+                !(tournament.Teams ?? new List<TeamModel>())
+                    .Any(t => t.ID.ToString() == teamAID) ||
+                !(tournament.Teams ?? new List<TeamModel>())
+                    .Any(t => t.ID.ToString() == teamBID) ||
+                resultA < 0 || resultB < 0)
             {
                 TempData["Error"] = "Verifica as equipas inscritas e os resultados da partida.";
                 return RedirectToAction("Matches");
@@ -530,14 +699,22 @@ namespace e_sportsMVC.Controllers
             item.TeamBID = teamBID;
             item.ResultA = resultA;
             item.ResultB = resultB;
-            item.State = state;
+
+            // O estado é calculado automaticamente pela data e hora.
+            item.State = GetMatchState(item);
+
             return RedirectToAction("Matches");
         }
+
+        // ================= ERROR =================
 
         [ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]
         public IActionResult Error()
         {
-            return View(new ErrorViewModel { RequestId = Activity.Current?.Id ?? HttpContext.TraceIdentifier });
+            return View(new ErrorViewModel
+            {
+                RequestId = Activity.Current?.Id ?? HttpContext.TraceIdentifier
+            });
         }
     }
 }

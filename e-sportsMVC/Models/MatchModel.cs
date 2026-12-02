@@ -15,9 +15,9 @@
         private string m_TeamAID;
         private string m_TeamBID;
         private int m_ResultA;
-        private int m_ResultB; 
-        public enumState State { get; set; }
+        private int m_ResultB;
 
+        public enumState State { get; set; }
 
         public string ID
         {
@@ -60,8 +60,9 @@
             get { return m_ResultB; }
             set { m_ResultB = value; }
         }
-      
+
         public MatchModel()
-        { }
+        {
+        }
     }
 }
