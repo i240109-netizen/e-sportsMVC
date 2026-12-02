@@ -92,7 +92,7 @@ namespace e_sportsMVC.Controllers
 
             var standings = selectedTournament.Teams.Select(team =>
             {
-                var teamMatches = selectedTournament.Matches.Where(m =>
+                var teamMatches = (selectedTournament.Matches ?? new List<MatchModel>()).Where(m =>
                     m.State == MatchModel.enumState.Finished &&
                     (m.TeamAID == team.ID.ToString() || m.TeamBID == team.ID.ToString()));
 
@@ -150,9 +150,9 @@ namespace e_sportsMVC.Controllers
             var teams = new List<TeamStandingModel>();
             foreach (var tournament in AllTournaments())
             {
-                foreach (var team in tournament.Teams)
+                foreach (var team in tournament.Teams ?? new List<TeamModel>())
                 {
-                    var teamMatches = tournament.Matches.Where(m =>
+                    var teamMatches = (tournament.Matches ?? new List<MatchModel>()).Where(m =>
                         m.State == MatchModel.enumState.Finished &&
                         (m.TeamAID == team.ID.ToString() || m.TeamBID == team.ID.ToString()));
                     int wins = 0;
@@ -280,6 +280,7 @@ namespace e_sportsMVC.Controllers
                 return RedirectToAction("Matches");
             }
 
+            tournament.Matches ??= new List<MatchModel>();
             if (tournament.Matches.Any(m => m.ID == match.ID))
             {
                 TempData["Error"] = "Já existe uma partida com esse ID neste torneio.";
@@ -410,7 +411,7 @@ namespace e_sportsMVC.Controllers
         {
             foreach (var tournament in AllTournaments())
             {
-                bool hasMatches = tournament.Matches.Any(m =>
+                bool hasMatches = (tournament.Matches ?? new List<MatchModel>()).Any(m =>
                     m.TeamAID == id.ToString() || m.TeamBID == id.ToString());
 
                 if (hasMatches)
@@ -471,13 +472,13 @@ namespace e_sportsMVC.Controllers
         [HttpPost]
         public IActionResult EditPlayer(int id, int teamId, string name, string nickName, int age)
         {
-            var oldTeam = AllTeams().FirstOrDefault(t => t.Players.Any(p => p.ID == id));
+            var oldTeam = AllTeams().FirstOrDefault(t => t.Players != null && t.Players.Any(p => p.ID == id));
             var newTeam = AllTeams().FirstOrDefault(t => t.ID == teamId);
-            var item = oldTeam?.Players.FirstOrDefault(p => p.ID == id);
+            var item = oldTeam?.Players?.FirstOrDefault(p => p.ID == id);
 
             if (item == null || newTeam == null) return NotFound();
 
-            oldTeam!.Players.Remove(item);
+            oldTeam!.Players!.Remove(item);
             item.TeamID = teamId;
             item.Name = name;
             item.NickName = nickName;
@@ -515,8 +516,8 @@ namespace e_sportsMVC.Controllers
             var item = AllTournaments().SelectMany(t => t.Matches ?? new List<MatchModel>()).FirstOrDefault(m => m.ID == id);
             if (item == null || tournament == null) return NotFound();
 
-            if (teamAID == teamBID || !tournament.Teams.Any(t => t.ID.ToString() == teamAID) ||
-                !tournament.Teams.Any(t => t.ID.ToString() == teamBID) || resultA < 0 || resultB < 0)
+            if (teamAID == teamBID || !(tournament.Teams ?? new List<TeamModel>()).Any(t => t.ID.ToString() == teamAID) ||
+                !(tournament.Teams ?? new List<TeamModel>()).Any(t => t.ID.ToString() == teamBID) || resultA < 0 || resultB < 0)
             {
                 TempData["Error"] = "Verifica as equipas inscritas e os resultados da partida.";
                 return RedirectToAction("Matches");
