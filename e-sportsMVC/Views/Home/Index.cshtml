@@ -1,8 +1,44 @@
-﻿@{
+@{
     ViewData["Title"] = "Home Page";
 }
 
 <div class="text-center">
     <h1 class="display-4">Welcome</h1>
-    <p>Learn about <a href="https://learn.microsoft.com/aspnet/core">building Web apps with ASP.NET Core</a>.</p>
+    <p>eSports management</p>
+</div>
+
+<div class="container mt-4">
+    <h2>Importar e Exportar Dados</h2>
+
+    @if (TempData["ImportMessage"] != null)
+    {
+        <div class="alert alert-info">@TempData["ImportMessage"]</div>
+    }
+
+    <div class="row">
+        <div class="col-md-6">
+            <h4>Exportar</h4>
+            <p>Guardar os dados atuais num ficheiro.</p>
+            <a asp-action="ExportJson" class="btn btn-primary mb-2">Exportar JSON</a>
+            <a asp-action="ExportXml" class="btn btn-primary mb-2">Exportar XML</a>
+        </div>
+
+        <div class="col-md-6">
+            <h4>Importar JSON</h4>
+            <form asp-action="ImportJson" method="post" enctype="multipart/form-data">
+                <div class="mb-2">
+                    <input type="file" name="file" accept=".json,application/json" class="form-control" required />
+                </div>
+                <button type="submit" class="btn btn-success">Importar JSON</button>
+            </form>
+
+            <h4 class="mt-4">Importar XML</h4>
+            <form asp-action="ImportXml" method="post" enctype="multipart/form-data">
+                <div class="mb-2">
+                    <input type="file" name="file" accept=".xml,text/xml,application/xml" class="form-control" required />
+                </div>
+                <button type="submit" class="btn btn-success">Importar XML</button>
+            </form>
+        </div>
+    </div>
 </div>
