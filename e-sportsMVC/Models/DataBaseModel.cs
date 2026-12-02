@@ -1,5 +1,5 @@
-﻿using System.Text.Json;
-using System.Xml;
+using System.Text.Json;
+using System.Xml.Serialization;
 
 namespace e_sportsMVC.Models
 {
@@ -55,7 +55,6 @@ namespace e_sportsMVC.Models
 
         public static void StartData()
         {
-            // Não substituir a lista se já existirem utilizadores registados.
             if (Users.Count == 0)
             {
                 Users = new List<UserModel>()
@@ -88,55 +87,54 @@ namespace e_sportsMVC.Models
             };
         }
 
-        public static void ExportDataJson()
+        public static void ExportDataJson(string path = "export.json")
         {
+            DataTransferModel data = new DataTransferModel(Users, ChampionShips);
             var options = new JsonSerializerOptions { WriteIndented = true };
-            string jsonString = JsonSerializer.Serialize(ChampionShips, options);
-            File.WriteAllText("export.json", jsonString);
-            Console.WriteLine(Path.GetFullPath("export.json"));
+            string jsonString = JsonSerializer.Serialize(data, options);
+            File.WriteAllText(path, jsonString);
+            Console.WriteLine(Path.GetFullPath(path));
         }
 
-        public static void ExportDataXML()
+        public static void ExportDataXML(string path = "export.xml")
         {
-            string path = "export.xml";
-            using (XmlWriter writer = XmlWriter.Create(path, new XmlWriterSettings { Indent = true }))
+            DataTransferModel data = new DataTransferModel(Users, ChampionShips);
+            XmlSerializer serializer = new XmlSerializer(typeof(DataTransferModel));
+
+            using (FileStream stream = new FileStream(path, FileMode.Create))
             {
-                writer.WriteStartDocument();
-                writer.WriteStartElement("eSports");
-                foreach (var championship in ChampionShips)
-                {
-                    writer.WriteStartElement("Championship");
-                    writer.WriteElementString("ID", championship.ID.ToString());
-                    writer.WriteElementString("Name", championship.Name);
-                    writer.WriteElementString("Year", championship.Year.ToString());
-                    foreach (var tournament in championship.Tournaments)
-                    {
-                        writer.WriteStartElement("Tournament");
-                        writer.WriteElementString("ID", tournament.ID.ToString());
-                        writer.WriteElementString("Name", tournament.Name);
-                        writer.WriteElementString("Game", tournament.Game);
-                        foreach (var teamID in tournament.Teams)
-                            writer.WriteElementString("TeamID", teamID.ToString());
-                        foreach (var match in tournament.Matches)
-                        {
-                            writer.WriteStartElement("Match");
-                            writer.WriteElementString("ID", match.ID.ToString());
-                            writer.WriteElementString("Date", match.Date.ToString());
-                            writer.WriteElementString("TeamAID", match.TeamAID.ToString());
-                            writer.WriteElementString("TeamBID", match.TeamBID.ToString());
-                            writer.WriteElementString("ResultA", match.ResultA.ToString());
-                            writer.WriteElementString("ResultB", match.ResultB.ToString());
-                            writer.WriteElementString("State", match.State.ToString());
-                            writer.WriteEndElement();
-                        }
-                        writer.WriteEndElement();
-                    }
-                    writer.WriteEndElement();
-                }
-                writer.WriteEndElement();
-                writer.WriteEndDocument();
+                serializer.Serialize(stream, data);
             }
+
             Console.WriteLine(Path.GetFullPath(path));
+        }
+
+        public static void ImportDataJson(string path = "export.json")
+        {
+            string jsonString = File.ReadAllText(path);
+            DataTransferModel? data = JsonSerializer.Deserialize<DataTransferModel>(jsonString);
+
+            if (data == null || data.Users == null || data.ChampionShips == null)
+                throw new InvalidDataException("O ficheiro JSON não contém dados válidos.");
+
+            Users = data.Users;
+            ChampionShips = data.ChampionShips;
+        }
+
+        public static void ImportDataXML(string path = "export.xml")
+        {
+            XmlSerializer serializer = new XmlSerializer(typeof(DataTransferModel));
+
+            using (FileStream stream = new FileStream(path, FileMode.Open))
+            {
+                DataTransferModel? data = serializer.Deserialize(stream) as DataTransferModel;
+
+                if (data == null || data.Users == null || data.ChampionShips == null)
+                    throw new InvalidDataException("O ficheiro XML não contém dados válidos.");
+
+                Users = data.Users;
+                ChampionShips = data.ChampionShips;
+            }
         }
     }
 }
