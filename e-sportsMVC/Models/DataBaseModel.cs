@@ -70,16 +70,16 @@ namespace e_sportsMVC.Models
             {
                 new ChampionShipModel(1, "EASports", "2026", new List<TournamentModel>
                 {
-                    new TournamentModel(1, 1, "Tournament 1", "GTA VI", TournamentModel.enumState.InProgress, new List<TeamModel>
+                    new TournamentModel(1, 1, "Tournament 1", "Derbi", TournamentModel.enumState.InProgress, new List<TeamModel>
                     {
-                        new TeamModel(1, 1, "Team A", "Moon", new List<PlayerModel>
+                        new TeamModel(1, 1, "Benfica", "Moon", new List<PlayerModel>
                         {
-                            new PlayerModel(1, 1, "Dude", "BestPlayerAlive2009", 17, new List<int>{50, 50}),
-                            new PlayerModel(2, 1, "SecondDude", "AlmostBestPlayerAlive2010", 16, new List<int>{0, 49})
+                            new PlayerModel(1, 1, "Dude", "BestPlayerAlive2009", 17, new List<int>{100, 95}),
+                            new PlayerModel(2, 1, "SecondDude", "AlmostBestPlayerAlive2010", 16, new List<int>{12, 49})
                         }),
-                        new TeamModel(2, 3, "Team A", "Moon", new List<PlayerModel>
+                        new TeamModel(2, 3, "Sporting", "Moon", new List<PlayerModel>
                         {
-                            new PlayerModel(3, 2, "JustName", "JustPlayer", 20, new List<int>{12, 88}),
+                            new PlayerModel(3, 2, "JustName", "JustPlayer", 20, new List<int>{12, 20}),
                             new PlayerModel(4, 2, "Who", "Who's There?", 23, new List<int>{23, 11})
                         })
                     }, new List<MatchModel>(testMatchs)
