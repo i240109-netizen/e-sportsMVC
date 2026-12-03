@@ -1,4 +1,17 @@
-﻿<!DOCTYPE html>
+﻿@{
+    var currentAction = ViewContext.RouteData.Values["Action"]?.ToString();
+
+    var homeActive = currentAction == "Index" ? "selected" : "";
+    var championshipsActive = currentAction == "Teams" ? "selected" : "";
+    var tournamentsActive = currentAction == "Tournament" ? "selected" : "";
+    var matchesActive = currentAction == "Teams" ? "selected" : "";
+    var playersActive = currentAction == "Teams" ? "selected" : "";
+    var classificationActive = currentAction == "Teams" ? "selected" : "";
+    var rankingActive = currentAction == "Teams" ? "selected" : "";
+    var privacyActive = currentAction == "Teams" ? "selected" : "";
+}
+
+<!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="utf-8" />
