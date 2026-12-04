@@ -60,9 +60,9 @@ namespace e_sportsMVC.Models
             {
                 Users = new List<UserModel>()
                 {
-                    new UserModel(1, "Admin", "Admin@gmail.com", UserModel.enumRole.Admin),
-                    new UserModel(2, "Captain", "Captain@gmail.com", UserModel.enumRole.Captain),
-                    new UserModel(3, "User", "User@gmail.com", UserModel.enumRole.User)
+                    new UserModel(1, "Admin", "admin@gmail.com", UserModel.enumRole.Admin, "123456789"),
+                    new UserModel(2, "Manager", "captain@gmail.com", UserModel.enumRole.Manager, "123456789"),
+                    new UserModel(3, "User", "user@gmail.com", UserModel.enumRole.User, "123456789")
                 };
             }
 

@@ -5,7 +5,7 @@
         public enum enumRole
         {
             User,
-            Captain,
+            Manager,
             Admin
         }
 
