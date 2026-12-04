@@ -30,7 +30,7 @@ body {
     font-family: "Segoe UI", Arial, sans-serif;
 }
 
-/* Navegação */
+/* NavegaÃ§Ã£o */
 header {
     position: relative;
     z-index: 10;
@@ -83,7 +83,7 @@ header {
     background: rgba(200, 50, 32, 0.16);
 }
 
-/* Suporta a classe active ou aria-current quando a navegação a indicar */
+/* Suporta a classe active ou aria-current quando a navegaÃ§Ã£o a indicar */
 .navbar .nav-link.active,
 .navbar .nav-link[aria-current="page"] {
     color: #ffffff !important;
@@ -103,7 +103,7 @@ header {
     filter: invert(1);
 }
 
-/* Área principal e títulos */
+/* Ãrea principal e tÃ­tulos */
 .container {
     max-width: 1440px;
 }
@@ -154,7 +154,7 @@ main .form-text {
     color: var(--color-muted);
 }
 
-/* Cartões e painéis */
+/* CartÃµes e painÃ©is */
 .card,
 .modal-content,
 .dropdown-menu {
@@ -175,7 +175,7 @@ main .form-text {
     border-color: var(--color-border);
 }
 
-/* Formulários */
+/* FormulÃ¡rios */
 .form-control,
 .form-select,
 .form-check-input {
@@ -202,7 +202,7 @@ main .form-text {
     background: #202020;
 }
 
-/* Botões */
+/* BotÃµes */
 .btn {
     border-radius: 6px;
     font-weight: 650;
@@ -284,7 +284,7 @@ main .form-text {
     color: #ffffff;
 }
 
-/* Alertas, separadores e rodapé */
+/* Alertas, separadores e rodapÃ© */
 .alert {
     color: var(--color-text);
     background: var(--color-surface);
