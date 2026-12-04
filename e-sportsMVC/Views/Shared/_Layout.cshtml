@@ -1,14 +1,18 @@
 ﻿@{
-    var currentAction = ViewContext.RouteData.Values["Action"]?.ToString();
+    var currentController = ViewContext.RouteData.Values["controller"]?.ToString();
+    var currentAction = ViewContext.RouteData.Values["action"]?.ToString();
 
-    var homeActive = currentAction == "Index" ? "selected" : "";
-    var championshipsActive = currentAction == "Teams" ? "selected" : "";
-    var tournamentsActive = currentAction == "Tournament" ? "selected" : "";
-    var matchesActive = currentAction == "Teams" ? "selected" : "";
-    var playersActive = currentAction == "Teams" ? "selected" : "";
-    var classificationActive = currentAction == "Teams" ? "selected" : "";
-    var rankingActive = currentAction == "Teams" ? "selected" : "";
-    var privacyActive = currentAction == "Teams" ? "selected" : "";
+    bool isHome = currentController == "Home";
+
+    var homeActive = (isHome && currentAction == "Index") ? "active selected" : "";
+    var championshipsActive = (isHome && currentAction == "ChampionShips") ? "active selected" : "";
+    var matchesActive = (isHome && currentAction == "Matches") ? "active selected" : "";
+    var playersActive = (isHome && currentAction == "Players") ? "active selected" : "";
+    var teamsActive = (isHome && currentAction == "Teams") ? "active selected" : "";
+    var tournamentsActive = (isHome && currentAction == "Tournaments") ? "active selected" : "";
+    var classificationActive = (isHome && currentAction == "Standings") ? "active selected" : "";
+    var rankingActive = (isHome && currentAction == "Rankings") ? "active selected" : "";
+    var privacyActive = (isHome && currentAction == "Privacy") ? "active selected" : "";
 }
 
 <!DOCTYPE html>
@@ -31,15 +35,15 @@
                 </button>
                 <div class="navbar-collapse collapse d-sm-inline-flex justify-content-between">
                     <ul class="navbar-nav flex-grow-1">
-                        <li class="nav-item"><a class="nav-link text-dark" asp-controller="Home" asp-action="Index">Home</a></li>
-                        <li class="nav-item"><a class="nav-link text-dark" asp-controller="Home" asp-action="ChampionShips">ChampionShips</a></li>
-                        <li class="nav-item"><a class="nav-link text-dark" asp-controller="Home" asp-action="Matches">Matches</a></li>
-                        <li class="nav-item"><a class="nav-link text-dark" asp-controller="Home" asp-action="Players">Players</a></li>
-                        <li class="nav-item"><a class="nav-link text-dark" asp-controller="Home" asp-action="Teams">Teams</a></li>
-                        <li class="nav-item"><a class="nav-link text-dark" asp-controller="Home" asp-action="Tournaments">Tournaments</a></li>
-                        <li class="nav-item"><a class="nav-link text-dark" asp-controller="Home" asp-action="Standings">Classificação</a></li>
-                        <li class="nav-item"><a class="nav-link text-dark" asp-controller="Home" asp-action="Rankings">Rankings</a></li>
-                        <li class="nav-item"><a class="nav-link text-dark" asp-controller="Home" asp-action="Privacy">Privacy</a></li>
+                        <li class="nav-item"><a class="nav-link @homeActive" asp-controller="Home" asp-action="Index">Home</a></li>
+                        <li class="nav-item"><a class="nav-link @championshipsActive" asp-controller="Home" asp-action="ChampionShips">ChampionShips</a></li>
+                        <li class="nav-item"><a class="nav-link @matchesActive" asp-controller="Home" asp-action="Matches">Matches</a></li>
+                        <li class="nav-item"><a class="nav-link @playersActive" asp-controller="Home" asp-action="Players">Players</a></li>
+                        <li class="nav-item"><a class="nav-link @teamsActive" asp-controller="Home" asp-action="Teams">Teams</a></li>
+                        <li class="nav-item"><a class="nav-link @tournamentsActive" asp-controller="Home" asp-action="Tournaments">Tournaments</a></li>
+                        <li class="nav-item"><a class="nav-link @classificationActive" asp-controller="Home" asp-action="Standings">Classificação</a></li>
+                        <li class="nav-item"><a class="nav-link @rankingActive" asp-controller="Home" asp-action="Rankings">Rankings</a></li>
+                        <li class="nav-item"><a class="nav-link @privacyActive" asp-controller="Home" asp-action="Privacy">Privacy</a></li>
                     </ul>
                     <ul class="navbar-nav navbar-right">
                         @if (User.Identity?.IsAuthenticated == true)
@@ -64,4 +68,4 @@
     <script src="~/js/site.js" asp-append-version="true"></script>
     @await RenderSectionAsync("Scripts", required: false)
 </body>
-</html>
+</html> 
